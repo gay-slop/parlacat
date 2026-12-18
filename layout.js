@@ -1,0 +1,189 @@
+// Parla.cat's exercise HTML is authored for a desktop page. normalizeLayout() drops its layout
+// declarations; classifyLayout() then recognises the few arrangements the exercises are built from
+// and names them with l-* classes, so style.css can lay each one out for a phone.
+
+const LAYOUT_PROPS = /^(width|min-width|max-width|height|min-height|max-height|margin.*|padding.*|position|top|left|right|bottom|transform|float|overflow.*|z-index|flex-basis|flex|white-space|grid-template-columns)$/;
+const KEEP_ON_IMG = /^(width|height|max-width|max-height)$/;
+const decls = (el) => el.getAttribute('style').split(';').map((d) => d.trim()).filter(Boolean);
+const prop = (d) => d.split(':')[0].trim().toLowerCase();
+
+// Gaps sized to spread items across a desktop row become holes once the row wraps on a phone.
+const wideGap = (d) => {
+  if (!/^(gap|row-gap|column-gap)$/.test(prop(d))) return false;
+  const v = d.split(':')[1].trim();
+  const n = parseFloat(v);
+  return (/em$/.test(v) && n > 2) || (/px$/.test(v) && n > 32);
+};
+
+export function normalizeLayout(root) {
+  for (const el of root.querySelectorAll('[style]')) {
+    // A picture board keeps its geometry: the items on it are placed relative to the picture.
+    if (el.closest('[style*="background-image"]')) continue;
+    const isImg = el.tagName === 'IMG';
+    const all = decls(el);
+    // A box drawn at a fixed height around a zone that fills in later is a panel: it keeps room for its text.
+    if (all.some((d) => prop(d) === 'height') && el.querySelector('custom-render-zone')) el.classList.add('l-panel');
+    // An authored grid keeps its items in a grid, with as many columns as fit a phone.
+    if (all.some((d) => prop(d) === 'grid-template-columns')) el.classList.add('l-grid');
+    // A fixed width around a picture with placed items is the size those items were drawn for.
+    const width = all.find((d) => prop(d) === 'width')?.split(':')[1]?.trim() || '';
+    if (/^\d+px$/.test(width) && parseFloat(width) >= 300 && el.querySelector('[style*="background-image"]')) el.dataset.designWidth = parseFloat(width);
+    const kept = all.filter((d) => (isImg && KEEP_ON_IMG.test(prop(d))) || (!LAYOUT_PROPS.test(prop(d)) && !wideGap(d)));
+    if (kept.length) el.setAttribute('style', kept.join(';'));
+    else el.removeAttribute('style');
+  }
+}
+
+const BLOCK_CHILD = ':scope > :is(p, ul, ol, div, table)';
+const COLS = '.col, .col-auto, .col-12, .col-md-4, .col-md-8';
+
+// One-off rearrangements for single exercises, keyed by exercise path; style-only fixes are at the end of style.css.
+const FIXES = {
+  // Bàsic 1, unit 3, activity 1.5, page 2: phrase formulas drawn with brackets made of rotated
+  // borders ("( a / b / c ) + ( d / e / f ) + ending"), placed with pixel offsets. On a phone they
+  // become a column: one card per bracket with its options one per line, a plus sign between cards.
+  '11/31/05': (root) => {
+    for (const row of root.querySelectorAll('div[style*="display:flex"], div[style*="display: flex"]')) {
+      const kids = [...row.children];
+      const bracket = (d) => !d.textContent.trim() && !d.children.length && /border/.test(d.getAttribute('style') || '');
+      if (!kids.some(bracket)) continue;
+      row.classList.add('formula');
+      row.removeAttribute('style');
+      for (const d of kids) {
+        if (bracket(d)) { d.remove(); continue; }
+        d.removeAttribute('style');
+        if (d.textContent.trim() === '+' && !d.children.length) { d.className = 'formula-plus'; continue; }
+        if (!d.querySelector('br')) { d.className = 'formula-end'; continue; }
+        // Options separated by line breaks: one element per option.
+        d.className = 'formula-group';
+        const options = [[]];
+        for (const n of [...d.childNodes]) {
+          if (n.nodeName === 'BR') options.push([]);
+          else options[options.length - 1].push(n);
+        }
+        d.replaceChildren(...options.filter((o) => o.some((n) => n.nodeType === 1 || n.textContent.trim()))
+          .map((o) => { const line = document.createElement('div'); line.className = 'formula-option'; line.append(...o); return line; }));
+      }
+    }
+  },
+  // Bàsic 1, unit 7, activity 3.10: the price list and the answer boxes are two separate columns
+  // that only line up on a wide page; each box goes under its line instead.
+  '11/73/10': (root) => {
+    const lines = [...root.querySelectorAll('.d-flex.flex-wrap')].filter((d) => d.querySelectorAll(':scope > p').length === 2);
+    const total = [...root.querySelectorAll('p')].find((p) => /^Total:/.test(p.textContent.trim()))?.parentElement;
+    const boxes = [...root.querySelectorAll('p:has(> .gap)')];
+    const column = boxes[0]?.parentElement;
+    [...lines, total].forEach((line, k) => { if (line && boxes[k]) line.after(boxes[k]); });
+    if (column && !column.children.length) column.remove();
+  },
+};
+
+// Runs after the custom elements have been replaced with widgets.
+export function classifyLayout(root, path) {
+  if (path && FIXES[path]) FIXES[path](root);
+  // A flex box holding running text (text with a link in it, say) splits it into side-by-side pieces:
+  // it flows as text instead, centred if the box centred its content.
+  for (const el of root.querySelectorAll('[style*="display:flex"], [style*="display: flex"]')) {
+    if (![...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim())) continue;
+    const centred = /justify-content:\s*center/.test(el.getAttribute('style'));
+    el.style.display = 'block';
+    el.style.removeProperty('justify-content');
+    if (centred) el.style.textAlign = 'center';
+  }
+  // Tiles: a wrapping row of pictures, each with at most a caption.
+  for (const el of root.querySelectorAll('.d-flex.flex-wrap > div')) {
+    if (el.querySelector('img') && !el.querySelector('p, li, table, .drag-wrapper')) el.classList.add('l-tile');
+  }
+  // A bootstrap column holding paragraphs, lists or tables reads as a block, not a flex line.
+  for (const el of root.querySelectorAll(COLS)) {
+    if (el.querySelector(BLOCK_CHILD)) el.classList.add('l-block');
+  }
+  // A row of columns holding tables: the tables go one under the other.
+  for (const el of root.querySelectorAll('.row')) {
+    if ([...el.children].some((c) => c.matches('.col') && c.querySelector(':scope > .table-scroll, :scope > table'))) el.classList.add('l-rows');
+  }
+  // Tables placed side by side: one under the other too.
+  for (const el of root.querySelectorAll('div:not(.row)')) {
+    if (el.querySelectorAll(':scope > .table-scroll').length >= 2) {
+      el.classList.add('l-rows');
+      el.style.removeProperty('flex-direction');
+    }
+  }
+  // Items placed on a picture keep their size relative to it, as drawn for the original page width.
+  for (const pic of root.querySelectorAll('[style*="background-image"]:not(.drop-wrapper)')) {
+    const design = parseFloat(pic.closest('[data-design-width]')?.dataset.designWidth);
+    if (!design) continue;
+    // Text labels can't shrink with the picture and stay readable: the picture keeps its drawn
+    // width and scrolls sideways instead.
+    const labelled = [...pic.children].some((c) => c.matches('[style*="absolute"]') && !c.querySelector('img, button, .clickable') && c.textContent.trim());
+    if (labelled) {
+      const ratio = parseFloat(pic.style.paddingTop);
+      pic.style.width = `${design}px`;
+      if (pic.style.paddingTop.endsWith('%') && ratio > 0) pic.style.paddingTop = `${(design * ratio) / 100}px`;
+      pic.classList.add('l-labelled-pic');
+      const scroller = document.createElement('div');
+      scroller.className = 'board-scroll';
+      pic.replaceWith(scroller);
+      scroller.append(pic);
+      continue;
+    }
+    for (const item of pic.querySelectorAll(':scope > [style*="absolute"]')) {
+      const im = item.querySelector('img');
+      if (!im?.style.width.endsWith('px')) continue;
+      item.style.width = `${(parseFloat(im.style.width) / design) * 100}%`;
+      im.style.width = '100%';
+    }
+  }
+  // A picture beside text: the picture goes on its own line above.
+  for (const row of root.querySelectorAll('.row')) {
+    const cols = [...row.children];
+    const pics = cols.filter((c) => c.querySelector('img') && c.textContent.trim().length < 50 && !c.querySelector('input, select, textarea, .slot'));
+    if (cols.length >= 2 && pics.length === 1 && cols.some((c) => !c.querySelector('img') && c.textContent.trim().length > 15)) {
+      row.classList.add('row-stack');
+      pics[0].classList.add('row-pic');
+    }
+  }
+  // A table cell holding only play buttons shrinks to them.
+  for (const td of root.querySelectorAll('td')) {
+    if (td.querySelector(':scope > .btns') && [...td.children].every((c) => c.matches('.btns'))) td.classList.add('cell-btn');
+  }
+  // Picture board: drop slots and captions placed over a background picture.
+  for (const board of root.querySelectorAll('.drop-wrapper[style*="background-image"]')) {
+    board.classList.add('l-board');
+    board.parentElement?.classList.add('l-board-box');
+    board.closest('.d-flex > div')?.classList.add('l-board-box');
+    board.style.removeProperty('height');
+    board.style.removeProperty('background-size');
+    board.style.removeProperty('background-position');
+    // A board drawn for a desktop-wide page keeps a readable size and scrolls sideways.
+    if (/(em|px)$/.test(board.style.width)) {
+      board.style.removeProperty('width');
+      board.classList.add('l-board-wide');
+      // Its height is a padding in percent of the page width: recompute it from the board's own width.
+      if (board.style.paddingTop.endsWith('%')) {
+        board.style.setProperty('--board-ratio', parseFloat(board.style.paddingTop));
+        board.style.removeProperty('padding-top');
+      }
+      const scroller = document.createElement('div');
+      scroller.className = 'board-scroll';
+      board.replaceWith(scroller);
+      scroller.append(board);
+    }
+    const captions = [];
+    for (const item of board.querySelectorAll(':scope > [style*="absolute"]')) {
+      if (item.classList.contains('slot')) { item.classList.add('l-board-slot'); continue; }
+      // Positioned answer fields stay where they are on the picture.
+      if (item.querySelector('.slot, .gap, select, input, .chip-home, .check, .option')) continue;
+      // Captions and speech bubbles go above the picture: their spot on a desktop-sized picture
+      // would cover it on a phone.
+      item.classList.add('l-board-label');
+      for (const el of [item, ...item.querySelectorAll('[style]')]) {
+        // A bubble's tail is an empty bordered box; without the bubble beside the speaker it means nothing.
+        if (el !== item && /(^|;)\s*width:\s*0/.test(el.getAttribute('style')) && !el.textContent.trim()) { el.remove(); continue; }
+        for (const p of ['position', 'top', 'left', 'right', 'bottom', 'transform', 'max-width', 'width', 'margin', 'margin-top']) el.style.removeProperty(p);
+      }
+      captions.push(item);
+    }
+    if (captions.length) board.before(...captions);
+  }
+}
