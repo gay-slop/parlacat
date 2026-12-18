@@ -164,7 +164,7 @@ async function unit(a) {
     }
     const sco = m.modname === 'scorm' ? data.byId.get(m.instance) : null;
     current.items.push(sco
-      ? { key: String(m.id), title: m.name, done: false, kind: 'scorm', a: m.instance, scoid: sco.scoid }
+      ? { key: String(m.id), title: m.name, done: false, kind: 'scorm', a: m.instance, scoid: sco.scoid, path: sco.path }
       : { key: String(m.id), title: m.name, done: false, kind: 'link', url: m.url || `${BASE}/course/view.php?id=${c.id}` });
   }
   const scorm = sections.flatMap((s) => s.items).filter((i) => i.kind === 'scorm');

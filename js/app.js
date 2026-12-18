@@ -2,6 +2,7 @@ import { Player, prefetchActivity } from './player.js';
 import { h, openSheet, icon, nudge } from './ui.js';
 import { initDefine } from './define.js';
 import * as parla from './parla.js';
+import { extUrl } from './parla.js';
 
 const view = document.getElementById('view');
 const titleEl = document.getElementById('title');
@@ -135,11 +136,10 @@ async function showHome() {
   const list = h('div', { class: 'course-list' });
   view.replaceChildren(list);
   showResume();
-  const draw = async (courses) => {
-    const all = await allCourses(courses);
+  const draw = (courses) => {
     if (!list.isConnected) return;
-    list.replaceChildren(h('ol', { class: 'units courses' }, ...all.map((c) => h('li', {},
-      h('a', { class: 'card unit course-card', href: `#/k/${c.key}` }, h('strong', {}, c.name))))));
+    list.replaceChildren(h('ol', { class: 'units courses' }, ...courses.map((c) => h('li', {},
+      h('a', { class: 'card unit course-card', href: `#/k/${c.id}` }, h('strong', {}, c.name))))));
   };
   const cached = JSON.parse(localStorage.getItem('courses') || 'null');
   if (cached) draw(cached);
@@ -164,8 +164,8 @@ function showResume() {
   const last = JSON.parse(localStorage.getItem('lastActivity') || 'null');
   if (!last) return;
   const [, kind, ua, us, a, scoid] = last.hash.split('/');
-  if (kind === 'p') prefetchActivity(publicPath(ua, us, a, scoid));
-  else if (scoid) {
+  if (kind !== 'x') { localStorage.removeItem('lastActivity'); return; }
+  if (scoid) {
     api(unitUrl(ua, us)).catch(() => {});
     api(`/api/launch?a=${a}&scoid=${scoid}`).then((l) => prefetchActivity(l.path)).catch(() => {});
   }
@@ -186,29 +186,8 @@ function rememberActivity(course, unit, activity) {
 // Left status slot, the same width on every row so titles line up: tick when recorded, grey dot when scored but not yet.
 const status = (scored, done) => h('span', { class: `status${done ? ' done' : scored ? ' todo' : ''}` }, done ? icon('check') : null);
 
-// Scored titles for an enrolled (Moodle) unit, looked up in the catalogue by course name and unit number.
-async function scoredTitles(a) {
-  try {
-    const courses = await moodleCourses();
-    const course = courses.find((c) => c.units.some((u) => String(u.a) === String(a)));
-    const unitNo = course.units.findIndex((u) => String(u.a) === String(a)) + 1;
-    const unit = (await catalog()).find((c) => c.name === course.name)?.units.find((u) => u.unit === unitNo);
-    return new Set(unit.sections.flatMap((s) => s.items).filter((i) => i.scored).map((i) => i.title));
-  } catch { return new Set(); }
-}
-
 async function courseNameOfUnit(a) {
   try { return (await moodleCourses()).find((x) => x.units.some((u) => String(u.a) === String(a)))?.name || ''; } catch { return ''; }
-}
-
-// Enrolled courses come from Moodle, the rest from the catalogue; both in one list with their units.
-async function allCourses(moodle) {
-  const enrolled = new Set(moodle.map((c) => c.name));
-  const others = (await catalog()).filter((c) => !enrolled.has(c.name));
-  return [
-    ...moodle.map((c) => ({ key: `m${c.id}`, name: c.name, units: c.units.map((u) => ({ ...u, href: `#/u/${u.a}/${u.scoid}` })) })),
-    ...others.map((c) => ({ key: c.id, name: c.name, units: c.units.map((u) => ({ ...u, href: `#/c/${c.id}/${u.unit}` })) })),
-  ];
 }
 
 async function moodleCourses() {
@@ -237,20 +216,13 @@ function prefetchUnits(units) {
 async function showCourse(key) {
   setChrome({ title: '', back: '#/' });
   loading();
-  let course;
-  if (key.startsWith('m')) {
-    // An enrolled course: only its own units, fresh from Parla.cat once per app launch, then from memory.
-    const one = await api(`/api/course?id=${key.slice(1)}`);
-    const saved = JSON.parse(localStorage.getItem('courses') || '[]');
-    const k = saved.findIndex((c) => c.id === one.id);
-    if (k >= 0) saved[k] = one; else saved.push(one);
-    localStorage.setItem('courses', JSON.stringify(saved));
-    course = { key, name: one.name, units: one.units.map((u) => ({ ...u, href: `#/u/${u.a}/${u.scoid}` })) };
-  } else {
-    // A course from the public catalogue: nothing to fetch.
-    course = (await allCourses(await moodleCourses())).find((c) => c.key === key);
-  }
-  if (!course) throw new Error('Curs no trobat');
+  // Only its own units, fresh from Parla.cat once per app launch, then from memory.
+  const one = await api(`/api/course?id=${key.replace(/^m/, '')}`);
+  const saved = JSON.parse(localStorage.getItem('courses') || '[]');
+  const k = saved.findIndex((c) => c.id === one.id);
+  if (k >= 0) saved[k] = one; else saved.push(one);
+  localStorage.setItem('courses', JSON.stringify(saved));
+  const course = { name: one.name, units: one.units.map((u) => ({ ...u, href: `#/u/${u.a}/${u.scoid}` })) };
   titleEl.textContent = course.name;
   showResume();
   prefetchUnits(course.units);
@@ -263,62 +235,7 @@ async function showCourse(key) {
 
 async function courseKeyOfUnit(a) {
   const c = (await moodleCourses()).find((x) => x.units.some((u) => String(u.a) === String(a)));
-  return c ? `#/k/m${c.id}` : '#/';
-}
-
-// Courses you aren't enrolled in come from a catalogue of Parla.cat's public exercise files.
-let catalogPromise;
-const catalog = () => (catalogPromise ||= fetch('data/catalog.json').then((r) => r.json()).catch(() => { catalogPromise = null; return []; }));
-const publicPath = (course, unit, block, act) => `${course}/${unit}${block}/${act}`;
-async function publicUnit(course, unit) {
-  const c = (await catalog()).find((x) => x.id === course);
-  const u = c?.units.find((x) => String(x.unit) === String(unit));
-  if (!u) throw new Error('Unitat no trobada');
-  return { course: c, unit: u };
-}
-
-async function showPublicUnit(course, unit) {
-  setChrome({ title: '', back: `#/k/${course}` });
-  const { course: c, unit: u } = await publicUnit(course, unit);
-  titleEl.textContent = u.title || `${c.name} · ${u.label}`;
-  showResume();
-  view.replaceChildren(...u.sections.map((s) => h('section', { class: 'unit-section' },
-    h('h3', {}, s.title),
-    h('ul', { class: 'items' }, ...s.items.map((item) => {
-      const [, ub, act] = item.path.split('/');
-      return h('li', {}, h('a', { class: 'item', href: `#/p/${course}/${unit}/${ub.slice(-1)}/${act}` }, status(item.scored, false), item.title));
-    })))));
-}
-
-async function showPublicActivity(course, unit, block, act) {
-  setChrome({ title: '…', back: `#/c/${course}/${unit}` });
-  loading();
-  const { course: c, unit: u } = await publicUnit(course, unit);
-  const path = publicPath(course, unit, block, act);
-  const items = (x) => (x?.sections || []).flatMap((s) => s.items);
-  const flat = items(u);
-  const index = flat.findIndex((i) => i.path === path);
-  const link = (i) => {
-    if (!i) return null;
-    const [, ub, a] = i.path.split('/');
-    return `#/p/${course}/${ub.slice(0, -1)}/${ub.slice(-1)}/${a}`;
-  };
-  // At a unit's ends the arrows carry on into the previous or next unit.
-  const ui = c.units.indexOf(u);
-  const title = flat[index]?.title || '';
-  titleEl.textContent = title;
-  rememberActivity((await catalog()).find((x) => x.id === course)?.name || '', u.title, title);
-  const [l, g] = course;
-  current = new Player({
-    root: view,
-    tools,
-    bottom,
-    path,
-    original: `https://parla.cat/parlacatfront/index.html#/ca/${l}/${g}/${unit}/${block}/${act}`,
-    prev: link(flat[index - 1]) || link(items(c.units[ui - 1]).at(-1)),
-    next: link(flat[index + 1]) || link(items(c.units[ui + 1])[0]),
-  });
-  await current.start();
+  return c ? `#/k/${c.id}` : '#/';
 }
 
 async function unitName(a) {
@@ -335,15 +252,35 @@ async function unitName(a) {
 async function showUnit(a, scoid) {
   setChrome({ title: '', back: await courseKeyOfUnit(a).catch(() => '#/') });
   loading();
-  const [unit, name, scored] = await Promise.all([api(unitUrl(a, scoid)), unitName(a), scoredTitles(a)]);
+  const [unit, name] = await Promise.all([api(unitUrl(a, scoid)), unitName(a)]);
   titleEl.textContent = name || unit.title.replace(/^.*?:\s*/, '').replace(/\s*-.*$/, '');
   showResume();
   view.replaceChildren(...unit.sections.map((s) => h('section', { class: 'unit-section' },
     h('h3', {}, s.title),
     h('ul', { class: 'items' }, ...s.items.map((item) => h('li', {},
       item.kind === 'scorm'
-        ? h('a', { class: 'item', href: `#/x/${a}/${scoid}/${item.a}/${item.scoid}` }, status(scored.has(item.title), item.done), item.title)
+        ? h('a', { class: 'item', href: `#/x/${a}/${scoid}/${item.a}/${item.scoid}`, 'data-path': item.path }, status(isScored(item.path), item.done), item.title)
         : h('a', { class: 'item external', href: item.url, target: '_blank', rel: 'noopener' }, status(false, false), item.title, ' ↗')))))));
+  // Whether each activity is graded is in its own exercise file: fetched once, then remembered.
+  const missing = unit.sections.flatMap((s) => s.items).filter((i) => i.kind === 'scorm' && i.path && isScored(i.path) == null && !i.done);
+  const worker = async () => {
+    for (let item; (item = missing.shift());) {
+      const scored = await scoredOf(item.path);
+      if (scored) view.querySelector(`a[data-path="${item.path}"] .status:not(.done)`)?.classList.add('todo');
+    }
+  };
+  for (let k = 0; k < 3; k++) worker();
+}
+
+const scoredFlags = JSON.parse(localStorage.getItem('scored') || '{}');
+const isScored = (path) => scoredFlags[path];
+async function scoredOf(path) {
+  try {
+    const conf = await fetch(extUrl(`${path}/config/activity.json`)).then((r) => r.ok ? r.json() : Promise.reject());
+    scoredFlags[path] = !!conf?.scoreConfig?.isScoring;
+    localStorage.setItem('scored', JSON.stringify(scoredFlags));
+  } catch {}
+  return scoredFlags[path];
 }
 
 async function showActivity(ua, us, a, scoid) {
@@ -396,8 +333,6 @@ async function route() {
       else if (parts[0] === 'x') await showActivity(...parts.slice(1, 5));
       else if (parts[0] === 'xe') await showUnitEdge(...parts.slice(1, 4));
       else if (parts[0] === 'k') await showCourse(parts[1]);
-      else if (parts[0] === 'c') await showPublicUnit(parts[1], parts[2]);
-      else if (parts[0] === 'p') await showPublicActivity(...parts.slice(1, 5));
       else await showHome();
       window.scrollTo(0, 0);
     } catch (err) {
