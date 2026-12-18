@@ -268,7 +268,7 @@ async function courseKeyOfUnit(a) {
 
 // Courses you aren't enrolled in come from a catalogue of Parla.cat's public exercise files.
 let catalogPromise;
-const catalog = () => (catalogPromise ||= fetch('catalog.json').then((r) => r.json()).catch(() => { catalogPromise = null; return []; }));
+const catalog = () => (catalogPromise ||= fetch('data/catalog.json').then((r) => r.json()).catch(() => { catalogPromise = null; return []; }));
 const publicPath = (course, unit, block, act) => `${course}/${unit}${block}/${act}`;
 async function publicUnit(course, unit) {
   const c = (await catalog()).find((x) => x.id === course);
