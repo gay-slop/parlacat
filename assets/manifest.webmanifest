@@ -1,7 +1,7 @@
 {
   "name": "Parla.cat",
   "short_name": "Parla",
-  "start_url": "./",
+  "start_url": "../",
   "display": "standalone",
   "background_color": "#f4efe3",
   "theme_color": "#f4efe3",
