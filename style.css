@@ -356,6 +356,7 @@ textarea.free { width: 100%; font: inherit; border: 1px solid var(--line); borde
 .option.right { border-color: var(--ok); outline: 2px solid var(--ok); }
 .radio.images .option { flex-direction: column; padding: 6px; flex: 1 1 0; min-width: 0; align-items: center; overflow: hidden; }
 .radio.images .option img { width: 100% !important; height: auto !important; object-fit: contain; }
+.radio.images .option img, .radio.images .option-text > * { padding-left: 0 !important; padding-right: 0 !important; }
 .radio.images .option img.no-size { height: 7em !important; }
 .radio.images .radio-mark { order: 2; }
 .radio.images .option.big { flex-basis: 100%; }
