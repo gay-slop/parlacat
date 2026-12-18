@@ -6,11 +6,7 @@ https://gay-slop.github.io/parlacat/
 
 Add it to homescreen for a quasi-native feel app. Homescreen webapps will update automatically as new versions are deployed.
 
-## Stand out features
-
-* Tap a sentence or word to hear it, double tap a word for its definition
-* English translations toggle
-* Results recorded on Parla.cat
+Tap a sentence or word to hear it, double tap a word for its definition
 
 <p>
   <img src="screenshots/1-units.jpg" width="200" alt="Course units">
