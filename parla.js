@@ -1,5 +1,5 @@
 export const BASE = 'https://parla.cat';
-export const RELAY = localStorage.getItem('relay') || 'https://relay.gay-slop.workers.dev';
+export const RELAY = localStorage.getItem('relay') || 'https://relay.zmerp.workers.dev';
 const VOICE_UPLOAD = 'https://reconeixementdeveu.parla.cat/AudioRecorder/audioRecorderService.php';
 const VOICE_SCORE = 'https://reconeixementdeveu.parla.cat/ControladorServeiReconeixementDeVeu.php';
 const TTS = 'https://translate.google.com/translate_tts';
