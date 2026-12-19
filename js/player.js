@@ -1222,9 +1222,15 @@ export class Player {
       });
     }
     const tc = cfg.arrowsTableConfig || {};
-    // Beside a box (not a dot), its sound buttons go below it, leaving the text the width.
+    // A box's sound buttons (not a dot's) go inside it at the bottom, leaving the text the width.
     for (const cellEl of [...left.children, ...right.children]) {
-      if (cellEl.querySelector(':scope > .btns') && !cellEl.querySelector(':scope > .pair-dot')) cellEl.classList.add('stacked');
+      const box = cellEl.querySelector(':scope > .pair:not(.pair-dot)');
+      const btns = cellEl.querySelectorAll(':scope > .btns');
+      if (!box || !btns.length) continue;
+      cellEl.classList.add('stacked');
+      const wrap = h('div', { class: 'pair-box' });
+      box.replaceWith(wrap);
+      wrap.append(box, h('div', { class: 'pair-box-btns' }, ...btns));
     }
     const side = (col) => col.querySelector(':scope > .pair-cell:not(.stacked) > .btns');
     const audioRight = side(right) ? `audio-right ${side(left) ? 'audio-both' : ''}` : '';
