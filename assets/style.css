@@ -65,7 +65,7 @@ a { color: #2f6db5; }
 .btn:active:not(:disabled) { transform: scale(.97); }
 .btn.small { min-height: 38px; padding: 0 12px; font-size: 15px; border-radius: 11px; }
 .btn.small .ico { width: 19px; height: 19px; }
-.btn.round { width: 40px; min-width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+.btn.round { flex: none; width: 40px; min-width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 50%; }
 .btn.round.big { width: 52px; min-width: 52px; height: 52px; }
 .btn.round.big .ico { width: 24px; height: 24px; }
 .btn.playing { background: var(--hi); border-color: #f0cd63; }
@@ -379,7 +379,7 @@ textarea.free { width: 100%; font: inherit; border: 1px solid var(--line); borde
 .rt-text p { margin: 0; }
 .rt-cols { display: flex; gap: 6px; flex: none; }
 .rt-head .rt-cols span { width: 44px; text-align: center; }
-.option.dot { width: 44px; height: 44px; min-height: 0; padding: 0; justify-content: center; border-radius: 50%; }
+.option.dot { flex: none; width: 44px; height: 44px; min-height: 0; padding: 0; justify-content: center; border-radius: 50%; }
 .dot-mark { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #a59b85; }
 .option.dot.selected { background: #fff; }
 .option.dot.selected .dot-mark { border: 0; background: var(--ink); width: 20px; height: 20px; }
@@ -390,10 +390,10 @@ textarea.free { width: 100%; font: inherit; border: 1px solid var(--line); borde
 .pairs-pics { display: flex; justify-content: space-between; margin-bottom: 8px; }
 .pairs-pics img { height: 9em; width: auto; }
 .pairs-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 4px; }
-.pairs-grid { position: relative; display: grid; grid-template-columns: minmax(min-content, 1fr) 48px minmax(min-content, 1fr); gap: 10px 0; }
-.pairs-grid.audio-right { grid-template-columns: minmax(min-content, 1fr) 48px minmax(min-content, 1fr); }
+.pairs-grid { position: relative; display: grid; grid-template-columns: minmax(min-content, auto) 48px minmax(min-content, auto); gap: 10px 0; }
+.pairs-grid.audio-right { grid-template-columns: minmax(min-content, auto) 48px minmax(min-content, auto); }
 /* audio buttons on both sides: a narrower lane and smaller buttons leave the answers more room */
-.pairs-grid.audio-both { grid-template-columns: minmax(min-content, 1fr) 30px minmax(min-content, 1fr); }
+.pairs-grid.audio-both { grid-template-columns: minmax(min-content, auto) 30px minmax(min-content, auto); }
 .pairs-grid.audio-both .pair-cell { gap: 3px; }
 .pairs-grid.audio-both .pair { padding: 6px 8px; }
 .pairs-grid.audio-both .pair-cell .btns .btn.round { width: 30px; min-width: 30px; height: 30px; }
@@ -404,12 +404,14 @@ textarea.free { width: 100%; font: inherit; border: 1px solid var(--line); borde
 .pairs-col:first-child .pair-cell:has(.pair-dot) { justify-content: flex-end; }
 .with-strip .pair-cell { min-height: 56px; }
 .pair-cell img { max-height: 4em; }
+/* pictures in matching boxes size the column: a set height, the width from their proportions */
+.pair > img { height: 4em; width: auto; max-width: 40vw; object-fit: contain; }
 .pair-cell .btns { margin: 0; flex: none; }
 .pair-cell .btns .btn.round { width: 34px; min-width: 34px; height: 34px; }
 .pairs-strip { position: relative; width: 6em; }
 .pairs-strip img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-height: none !important; object-fit: fill; border-radius: 6px; }
 .pair { position: relative; flex: 1; min-width: 0; min-height: 50px; padding: 7px 11px; border: 2px solid var(--line); border-radius: 14px; background: #fff; text-align: left; cursor: pointer; }
-.pair.pair-dot { flex: none; width: 50px; min-height: 44px; border-radius: 50%; padding: 0; }
+.pair.pair-dot { flex: none; align-self: center; width: 44px; height: 44px; min-height: 0; border-radius: 50%; padding: 0; }
 .pair.pair-dot::before { content: ''; display: block; width: 12px; height: 12px; margin: auto; border-radius: 50%; background: #a59b85; }
 .pair.pair-dot.paired::before { background: var(--pair); }
 .pair.paired { border-color: var(--pair); background: color-mix(in srgb, var(--pair) 13%, white); }

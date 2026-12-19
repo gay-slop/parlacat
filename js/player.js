@@ -60,9 +60,24 @@ const svgEl = (tag, attrs = {}) => {
 const PAIR_COLORS = ['#e76f51', '#2a9d8f', '#d4a017', '#8e7dbe', '#f4a261', '#457b9d', '#d62828', '#6a994e', '#bc6c25', '#3a86ff'];
 const closeSheet = () => document.getElementById('sheet').close();
 
+// Linked words reach the page through many paths (pairs, zones, popups, translations); wherever one
+// lands as raw markup, it becomes the tappable word of the current exercise.
+let activePlayer = null;
+new MutationObserver((records) => {
+  if (!activePlayer) return;
+  for (const r of records) {
+    for (const n of r.addedNodes) {
+      if (n.nodeType !== 1) continue;
+      const links = n.matches('custom-link') ? [n] : n.querySelectorAll('custom-link');
+      for (const el of links) el.replaceWith(activePlayer.link(el.id, el));
+    }
+  }
+}).observe(document.body, { childList: true, subtree: true });
+
 export class Player {
   constructor(opts) {
     Object.assign(this, opts);
+    activePlayer = this;
     this.controls = [];
     this.groups = new Map();
     this.buttons = [];
@@ -1496,8 +1511,10 @@ export class Player {
   link(id, el) {
     const conf = this.texts.linkConfigMap?.[id];
     const a = h('button', { class: 'word', type: 'button', html: el.getAttribute('text') || conf?.title || el.innerHTML || id });
-    a.addEventListener('click', () => {
+    a.addEventListener('click', (e) => {
       if (!conf) return;
+      // A word inside a matching box shows its definition without picking the box.
+      if (a.closest('.pair')) e.stopPropagation();
       const card = h('div', { class: 'word-card' },
         img(conf.image),
         h('h3', { html: conf.title || '' }),
