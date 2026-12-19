@@ -23,7 +23,7 @@ export function timeGame(cfg) {
   const clock = h('span', { class: 'tg-clock' }, fmt(state.left));
   const hits = h('b', {}, '0');
   const misses = h('b', {}, '0');
-  const start = h('button', { class: 'btn primary round big', type: 'button', 'aria-label': 'Comença' }, icon('play'));
+  const start = h('button', { class: 'btn round big', type: 'button', 'aria-label': 'Comença' }, icon('play'));
   const again = h('button', { class: 'btn round big', type: 'button', hidden: true, 'aria-label': 'Torna a escoltar' }, icon('speaker'));
   const tiles = items.map((it) => {
     const b = h('button', { class: 'tg-tile', type: 'button', disabled: true }, it.image ? picture(it.image) : it.text || it.htmlContent || '');
@@ -142,7 +142,7 @@ export function memoryGame(cfg) {
     action.replaceChildren(icon('play'));
     action.onclick = () => { board.classList.remove('studying'); deal(); action.replaceChildren(icon('eye')); action.onclick = study; };
   };
-  const action = h('button', { class: 'btn primary round big', type: 'button', 'aria-label': 'Comença' });
+  const action = h('button', { class: 'btn round big', type: 'button', 'aria-label': 'Comença' });
   study();
   return h('div', { class: 'game memory-game' }, status, board, h('div', { class: 'actions' }, action));
 }
@@ -160,7 +160,7 @@ export function casinoGame(cfg) {
     if (i >= qs.length || points <= 0) {
       box.replaceChildren(h('div', { class: 'result' },
         h('div', { class: 'score' }, String(Math.max(points, 0))),
-        h('div', { class: 'actions' }, h('button', { class: 'btn primary round big', type: 'button', 'aria-label': 'Torna a jugar', onclick: () => { i = 0; points = 20; render(); } }, icon('retry')))));
+        h('div', { class: 'actions' }, h('button', { class: 'btn round big', type: 'button', 'aria-label': 'Torna a jugar', onclick: () => { i = 0; points = 20; render(); } }, icon('retry')))));
       return;
     }
     const q = qs[i];
@@ -177,7 +177,7 @@ export function casinoGame(cfg) {
       b.addEventListener('click', () => { answer = a; answers.forEach((x) => x.classList.toggle('selected', x === b)); });
       return b;
     });
-    const play = h('button', { class: 'btn primary round big', type: 'button', 'aria-label': 'Juga' }, icon('play'));
+    const play = h('button', { class: 'btn round big', type: 'button', 'aria-label': 'Juga' }, icon('play'));
     play.addEventListener('click', () => {
       if (!bet) return nudge(chips);
       if (!answer) return nudge(answers);
@@ -189,7 +189,7 @@ export function casinoGame(cfg) {
       feedback.replaceChildren(
         h('div', { class: `stat ${ok ? 'ok' : 'bad'} casino-delta` }, icon(ok ? 'check' : 'wrong'), ok ? `+${bet}` : `−${bet}`),
         q.solutionHtmlContent && h('div', { class: 'final-note', html: q.solutionHtmlContent }),
-        h('div', { class: 'actions' }, h('button', { class: 'btn primary round big', type: 'button', 'aria-label': 'Següent', onclick: () => { i++; render(); } }, icon('next'))));
+        h('div', { class: 'actions' }, h('button', { class: 'btn round big', type: 'button', 'aria-label': 'Següent', onclick: () => { i++; render(); } }, icon('next'))));
     });
     box.replaceChildren(
       h('p', { class: 'muted' }, `${i + 1} / ${qs.length}`),
@@ -324,7 +324,7 @@ export function dialogGame(cfg, player) {
   });
   let step = -1;
   let audio = null;
-  const go = h('button', { class: 'btn primary round big', type: 'button', 'aria-label': 'Comença' }, icon('play'));
+  const go = h('button', { class: 'btn round big', type: 'button', 'aria-label': 'Comença' }, icon('play'));
   const advance = () => {
     lines.forEach((l) => l.classList.remove('current'));
     step++;

@@ -189,6 +189,11 @@ export class Player {
     this.tools.replaceChildren(...t);
   }
 
+  // Black buttons only mean checking towards the first grade, which Parla.cat keeps.
+  firstGrading() {
+    return !!this.score.isScoring && !this.done && !this.record?.recorded;
+  }
+
   hasCheck() {
     return this.controls.length > 0 && (this.score.isScoring || this.config.menuBtnConfigStateMap?.verifyAllBtn === 'enabled');
   }
@@ -200,7 +205,7 @@ export class Player {
     const go = (hash) => { if (hash) location.hash = hash; };
     // Once the exercise is graded (now, or on Parla.cat before), the check turns white with a green tick.
     const graded = this.done || !!this.record?.recorded;
-    const check = this.hasCheck() ? h('button', { class: `btn act ${graded ? 'graded' : 'primary'}`, 'aria-label': 'Comprova', onclick: () => this.checkAll() }, icon('check')) : null;
+    const check = this.hasCheck() ? h('button', { class: `btn act ${graded ? 'graded' : this.firstGrading() ? 'primary' : ''}`, 'aria-label': 'Comprova', onclick: () => this.checkAll() }, icon('check')) : null;
     const grammar = this.texts.grammarHtmlContent ? h('button', { class: 'btn act', 'aria-label': 'Gramàtica', onclick: () => this.showGrammar() }, icon('book')) : null;
     const pager = n > 1 ? h('div', { class: 'pager' },
       h('button', { class: 'btn', 'aria-label': 'Pàgina anterior', disabled: !prevPage, onclick: () => this.showPage(this.pageIndex - 1) }, icon('back')),
@@ -521,7 +526,7 @@ export class Player {
       case 'custom-chrono': {
         const next = (cfg.timerConfigList || []).some((t) => t.actionId === 'nextPage');
         if (!next) return this.chrono(cfg);
-        return h('div', { class: 'widget-btns' }, h('button', { class: 'btn primary round big', type: 'button', 'aria-label': 'Comença', onclick: () => this.showPage(Math.min(this.pageIndex + 1, this.pages.length - 1)) }, icon('play')));
+        return h('div', { class: 'widget-btns' }, h('button', { class: 'btn round big', type: 'button', 'aria-label': 'Comença', onclick: () => this.showPage(Math.min(this.pageIndex + 1, this.pages.length - 1)) }, icon('play')));
       }
       case 'custom-action-handler':
         if (cfg.sequentialActionConfigMap) (this.actionSequences ||= []).push(cfg.sequentialActionConfigMap);
@@ -590,7 +595,7 @@ export class Player {
   chrono(cfg) {
     const steps = cfg.timerConfigList || [];
     const clock = h('span', { class: 'chrono-clock' });
-    const start = h('button', { class: 'btn primary round big', type: 'button', 'aria-label': 'Comença' }, icon('play'));
+    const start = h('button', { class: 'btn round big', type: 'button', 'aria-label': 'Comença' }, icon('play'));
     const box = h('div', { class: 'chrono' }, start, clock);
     if (cfg.isHidden) box.hidden = false;
     let timer = null;
@@ -1468,7 +1473,7 @@ export class Player {
     const el = h('button', { class: `clickable ${cfg.classNames || ''}`, type: 'button', html: cfg.htmlContent || '' });
     // Parla.cat draws its "next" buttons from a style class; with no content of their own they get the icon.
     if (/\bnext-btn\b/.test(cfg.classNames || '') && !(cfg.htmlContent || '').trim()) {
-      el.className = 'btn round big primary';
+      el.className = 'btn round big';
       el.setAttribute('aria-label', 'Següent');
       el.replaceChildren(icon('next'));
     }
@@ -1532,7 +1537,7 @@ export class Player {
         const state = this.groupState(group, related);
         b.classList.toggle('locked', cond !== 'enabled' && !state[cond]);
         // In graded exercises, a question's check stays black until that question has been checked.
-        if (name === 'verify' || name === 'verifySome') b.classList.toggle('unchecked', !!this.score.isScoring && !state.isVerified);
+        if (name === 'verify' || name === 'verifySome') b.classList.toggle('unchecked', this.firstGrading() && !state.isVerified);
       }
     });
   }
@@ -1685,7 +1690,7 @@ export class Player {
             this.showSolution();
             this.renderBottom();
           } }, c.solutionAccess),
-          h('button', { class: 'btn primary', onclick: closeSheet }, c.startActivity))));
+          h('button', { class: 'btn', onclick: closeSheet }, c.startActivity))));
       return;
     }
     if (!confirmed && (missing || last)) {
@@ -1695,7 +1700,7 @@ export class Player {
           last ? h('div', { class: 'res-row warn' }, h('span', {}, c.lastAttempt || ''), icon('warn')) : null),
         h('div', { class: 'actions res-actions' },
           h('button', { class: 'btn', onclick: closeSheet }, c.close),
-          h('button', { class: 'btn primary', onclick: () => { closeSheet(); this.checkAll(true); } }, c.check))));
+          h('button', { class: `btn ${this.firstGrading() ? 'primary' : ''}`, onclick: () => { closeSheet(); this.checkAll(true); } }, c.check))));
       return;
     }
     this.attempt++;
@@ -1755,7 +1760,7 @@ export class Player {
           this.showSolution();
           this.renderBottom();
         } }, c.solutionAccess),
-        h('button', { class: 'btn primary', onclick: () => {
+        h('button', { class: 'btn', onclick: () => {
           closeSheet();
           if (this.score.isScoring) {
             for (const x of this.controls) if (!x.locked && x.marked === 'bad') { x.reset(); this.mark(x, null); }
@@ -1770,7 +1775,7 @@ export class Player {
       if (r.score < 100 && !this.root.classList.contains('solved')) {
         actions.push(h('button', { class: 'btn', onclick: () => { closeSheet(); this.showSolution(); } }, c.displaySolution || c.solution));
       }
-      if (this.next) actions.push(h('a', { class: 'btn primary', href: this.next, onclick: closeSheet }, c.next));
+      if (this.next) actions.push(h('a', { class: 'btn', href: this.next, onclick: closeSheet }, c.next));
       parts.push(h('div', { class: 'actions res-actions' }, ...actions));
     }
     openSheet(h('div', { class: 'result' }, ...parts));

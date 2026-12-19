@@ -85,7 +85,7 @@ function showLogin() {
   setChrome({ title: 'Parla.cat' });
   const user = h('input', { class: 'gap login-field', type: 'text', name: 'username', autocomplete: 'username', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', placeholder: "Nom d'usuari", 'aria-label': "Nom d'usuari" });
   const pass = h('input', { class: 'gap login-field', type: 'password', name: 'password', autocomplete: 'current-password', placeholder: 'Contrasenya', 'aria-label': 'Contrasenya' });
-  const go = h('button', { class: 'btn primary login-go', type: 'submit', 'aria-label': 'Entra' }, icon('login'));
+  const go = h('button', { class: 'btn login-go', type: 'submit', 'aria-label': 'Entra' }, icon('login'));
   const form = h('form', { class: 'card login', method: 'post', action: '#' },
     h('label', { class: 'login-row' }, icon('user'), user),
     h('label', { class: 'login-row' }, icon('key'), pass),
@@ -122,7 +122,7 @@ function forgetAccount() {
 
 function confirmLogout() {
   openSheet(h('div', { class: 'actions' },
-    h('button', { class: 'btn primary', 'aria-label': 'Surt', onclick: async () => {
+    h('button', { class: 'btn', 'aria-label': 'Surt', onclick: async () => {
       document.getElementById('sheet').close();
       parla.logout();
       forgetAccount();
