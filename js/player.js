@@ -1222,8 +1222,13 @@ export class Player {
       });
     }
     const tc = cfg.arrowsTableConfig || {};
+    // Beside a box (not a dot), its sound buttons go below it, leaving the text the width.
+    for (const cellEl of [...left.children, ...right.children]) {
+      if (cellEl.querySelector(':scope > .btns') && !cellEl.querySelector(':scope > .pair-dot')) cellEl.classList.add('stacked');
+    }
+    const side = (col) => col.querySelector(':scope > .pair-cell:not(.stacked) > .btns');
+    const audioRight = side(right) ? `audio-right ${side(left) ? 'audio-both' : ''}` : '';
     // A tall picture whose scenes line up with dot-only rows becomes a column beside those rows.
-    const audioRight = right.querySelector('.btns') ? `audio-right ${left.querySelector('.btns') ? 'audio-both' : ''}` : '';
     const strip = tc.imageLeft && !tc.imageRight && [...origins.values()].every((o) => o.classList.contains('pair-dot'));
     const lane = h('div', { class: 'pairs-lane' });
     grid = strip

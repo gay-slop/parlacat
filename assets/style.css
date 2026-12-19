@@ -407,6 +407,9 @@ textarea.free { width: 100%; font: inherit; border: 1px solid var(--line); borde
 /* pictures in matching boxes size the column: a set height, the width from their proportions */
 .pair > img { height: 4em; width: auto; max-width: 40vw; object-fit: contain; }
 .pair-cell .btns { margin: 0; flex: none; }
+.pair-cell.stacked { flex-direction: column; align-items: stretch; gap: 4px; }
+.pair-cell.stacked > .pair { order: -1; flex: none; }
+.pair-cell.stacked > .btns { align-self: center; }
 .pair-cell .btns .btn.round { width: 34px; min-width: 34px; height: 34px; }
 .pairs-strip { position: relative; width: 6em; }
 .pairs-strip img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-height: none !important; object-fit: fill; border-radius: 6px; }
