@@ -93,6 +93,38 @@ export function classifyLayout(root, path) {
     el.style.removeProperty('justify-content');
     if (centred) el.style.textAlign = 'center';
   }
+  // A table with a choice in every cell under a row of column headings (a word per row, a choice
+  // per form): one card per row, the word on top and its choices two by two, each with its heading.
+  for (const table of root.querySelectorAll('table')) {
+    const rows = [...table.rows];
+    const heads = rows[0] ? [...rows[0].cells].slice(1) : [];
+    const body = rows.slice(1);
+    const choiceRow = (r) => r.cells.length === heads.length + 1 && [...r.cells].slice(1).every((c) => c.querySelectorAll('.radio-group').length === 1);
+    if (heads.length < 3 || !body.length || !heads.every((c) => c.tagName === 'TH') || !body.every(choiceRow)) continue;
+    const cards = document.createElement('div');
+    cards.className = 'l-choice-cards';
+    for (const r of body) {
+      const card = document.createElement('div');
+      card.className = 'l-choice-card';
+      const word = document.createElement('div');
+      word.className = 'l-choice-word';
+      word.append(...r.cells[0].childNodes);
+      const grid = document.createElement('div');
+      grid.className = 'l-choice-grid';
+      [...r.cells].slice(1).forEach((c, i) => {
+        const cell = document.createElement('div');
+        cell.className = 'l-choice-cell';
+        const head = document.createElement('div');
+        head.className = 'l-choice-head';
+        head.append(...[...heads[i].childNodes].filter((n) => n.nodeName !== 'BR').map((n) => n.cloneNode(true)));
+        cell.append(head, ...c.childNodes);
+        grid.append(cell);
+      });
+      card.append(word, grid);
+      cards.append(card);
+    }
+    (table.closest('.table-scroll, .scrollbar') || table).replaceWith(cards);
+  }
   // Tiles: a wrapping row of pictures, each with at most a caption.
   for (const el of root.querySelectorAll('.d-flex.flex-wrap > div')) {
     if (el.querySelector('img') && !el.querySelector('p, li, table, .drag-wrapper')) el.classList.add('l-tile');

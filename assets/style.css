@@ -357,6 +357,8 @@ textarea.free { width: 100%; font: inherit; border: 1px solid var(--line); borde
 .radio.ok .option.selected .radio-mark { border-color: var(--ok); }
 .radio.bad .option.selected { border-color: var(--bad); background: var(--bad-bg); }
 .radio.bad .option.selected .radio-mark { border-color: var(--bad); }
+.option.bad { border-color: var(--bad); background: var(--bad-bg); animation: shake .3s; }
+.option.bad .radio-mark { border-color: var(--bad); }
 .option.right { border-color: var(--ok); outline: 2px solid var(--ok); }
 .radio.images .option { flex-direction: column; padding: 6px; flex: 1 1 0; min-width: 0; align-items: center; overflow: hidden; }
 .radio.images .option img { width: 100% !important; height: auto !important; object-fit: contain; }
@@ -777,3 +779,15 @@ table.choice-grid .check { margin: 0; }
 [data-ex="11/31/05"] .formula-plus { text-align: center; font-size: 22px; font-weight: 700; color: var(--muted); line-height: 1.2; }
 [data-ex="11/31/05"] .formula-end { text-align: center; font-weight: 600; padding: 4px 0; }
 .wizard .html img { display: block; width: 100%; height: auto; max-height: none; min-width: 0 !important; max-width: none !important; margin: 0 auto 12px !important; }
+
+/* a word per card, its choices two by two, each under its column heading */
+.l-choice-cards { display: flex; flex-direction: column; gap: 10px; }
+.l-choice-card { border: 1px solid var(--line); border-radius: 14px; padding: 8px; background: #fff; }
+.l-choice-word { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 17px; }
+.l-choice-word .btns { margin: 0; }
+.l-choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.l-choice-cell { min-width: 0; }
+.l-choice-head { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); margin-bottom: 2px; }
+.l-choice-head img { width: 22px !important; height: 22px; }
+.l-choice-cell .radio-group, .l-choice-cell .radio { margin: 0; }
+.l-choice-cell .option { width: 100%; }

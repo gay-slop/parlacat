@@ -471,6 +471,8 @@ export class Player {
         const style = el.getAttribute('style');
         if (style && built instanceof Element && !built.classList.contains('chip-home')) built.style.cssText += ';' + style;
         el.replaceWith(built);
+        // Parts can carry more parts in their own content (a zone inside an answer option).
+        if (built instanceof Element && [...built.querySelectorAll('*')].some((x) => x.tagName.startsWith('CUSTOM-'))) this.upgrade(built, widget);
       } else {
         el.remove();
       }
@@ -519,7 +521,7 @@ export class Player {
       case 'custom-related-zone': return this.relatedZone(cfg, id);
       case 'custom-link': return this.link(id, el);
       case 'custom-layer-wrapper': return this.layerMap(cfg, id);
-      case 'custom-radiogroup-wrapper': return this.radioGroup(cfg, id, this.texts.widgetTextMap?.[id] || {}, false, group);
+      case 'custom-radiogroup-wrapper': return this.radioGroup(cfg, id, this.texts.widgetTextMap?.[id] || {}, false, group, false, el.getAttribute('auto') === 'true');
       case 'custom-btn-transcription': return this.textButton(null, () => this.showTranscription(id));
       case 'custom-btn-audio':
       case 'custom-audio-control': {
@@ -835,7 +837,7 @@ export class Player {
     return el;
   }
 
-  radioGroup(cfg, id, text, inline, group = id, compact = false) {
+  radioGroup(cfg, id, text, inline, group = id, compact = false, auto = false) {
     const rc = cfg.radioGroupConfig || {};
     let value = '';
     const options = (rc.optionConfigList || []).map((o) => {
@@ -854,6 +856,19 @@ export class Player {
         this.changed(c);
         this.emit(`${id}_${o.value}`);
         if (o.id) this.emit(`${id}_${o.id}`);
+        // Checked on the spot: a right choice stays, a wrong one shakes and clears.
+        if (auto) {
+          if (c.correct()) {
+            this.mark(c, 'ok');
+            c.locked = true;
+            this.emit(`${id}_verified_correct`);
+          } else {
+            b.classList.add('bad');
+            this.emit(`${id}_verified_incorrect`);
+            setTimeout(() => { value = ''; b.classList.remove('selected', 'bad'); this.changed(c); }, 700);
+          }
+          this.checkDone();
+        }
       });
       return b;
     });
