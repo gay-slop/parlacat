@@ -466,7 +466,7 @@ textarea.free { width: 100%; font: inherit; border: 1px solid var(--line); borde
 /* the list stays in reach at the top while the text scrolls under it */
 .widget:has(.pick-list) { overflow: visible; }
 .html .row:has(.pick-list) { display: flex; flex-direction: column; align-items: stretch; }
-.html .row > :has(.pick-list) { order: -1; position: sticky; top: -14px; z-index: 2; display: block; padding: 0; background: var(--card); }
+.html .row > :has(.pick-list) { order: -1; position: sticky; top: var(--top); z-index: 2; display: block; padding: 6px 0 0; background: var(--card); }
 .html .row > :has(.pick-list) .pick-list { box-shadow: 0 4px 10px rgba(0, 0, 0, .08); }
 .pick-head { display: flex; align-items: center; gap: 10px; }
 .pick-count { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted); }
@@ -716,7 +716,7 @@ table.choice-grid .check { margin: 0; }
 .tg-tile:disabled:not(.ok) { opacity: .6; }
 .tg-status { display: flex; justify-content: center; gap: 18px; min-height: 8px; margin: 8px 0; text-align: center; }
 /* memory */
-.mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.mem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
 .mem-grid.studying { grid-template-columns: repeat(2, 1fr); }
 .mem-card { aspect-ratio: 1; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-size: 26px; font-weight: 700; cursor: pointer; padding: 4px; overflow: hidden; }
 .mem-card .mem-front { display: none; }
