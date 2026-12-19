@@ -31,6 +31,9 @@ const norm = (s) => String(s ?? '')
   .replace(/\s+/g, ' ')
   .trim();
 
+// Typed answers count whatever their capitalisation.
+const same = (a, b) => norm(a).toLocaleLowerCase('ca') === norm(b).toLocaleLowerCase('ca');
+
 const imgSrc = (o) => (typeof o === 'string' ? o : o?.src || (typeof o?.image === 'string' ? o.image : o?.image?.src));
 const img = (o, attrs = {}) => {
   const src = imgSrc(o);
@@ -741,7 +744,7 @@ export class Player {
     const c = this.addControl({
       id, group, el,
       empty: () => !none && !norm(el.value),
-      correct: () => (none ? !norm(el.value) : sol.some((s) => norm(s) === norm(el.value))),
+      correct: () => (none ? !norm(el.value) : sol.some((s) => same(s, el.value))),
       response: () => norm(el.value),
       solution: () => (none ? '' : sol[0] ?? ''),
       lock: (v) => { el.readOnly = v; },
