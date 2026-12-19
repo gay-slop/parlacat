@@ -1525,6 +1525,8 @@ export class Player {
         entry.cond = cond;
         const state = this.groupState(group, related);
         b.classList.toggle('locked', cond !== 'enabled' && !state[cond]);
+        // In graded exercises, a question's check stays black until that question has been checked.
+        if (name === 'verify' || name === 'verifySome') b.classList.toggle('unchecked', !!this.score.isScoring && !state.isVerified);
       }
     });
   }

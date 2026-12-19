@@ -71,6 +71,7 @@ a { color: #2f6db5; }
 .btn.locked { opacity: .38; }
 .b-record { color: #b23a48; }
 .b-verify, .b-verifySome { color: var(--ok); }
+.b-verify.unchecked, .b-verifySome.unchecked { background: var(--ink); color: #fff; border-color: var(--ink); }
 .icon-btn {
   position: relative; width: 42px; height: 42px; border: 0; background: none; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
