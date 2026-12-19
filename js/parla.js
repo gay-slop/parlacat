@@ -1,5 +1,6 @@
 export const BASE = 'https://parla.cat';
-export const RELAY = localStorage.getItem('relay') || 'https://relay.zmerp.workers.dev';
+// Off the published site (a dev server), the server itself stands in for the relay.
+export const RELAY = localStorage.getItem('relay') || (location.hostname === 'gay-slop.github.io' ? 'https://relay.zmerp.workers.dev' : location.origin);
 const VOICE_UPLOAD = 'https://reconeixementdeveu.parla.cat/AudioRecorder/audioRecorderService.php';
 const VOICE_SCORE = 'https://reconeixementdeveu.parla.cat/ControladorServeiReconeixementDeVeu.php';
 const TTS = 'https://translate.google.com/translate_tts';
