@@ -1760,7 +1760,7 @@ export class Player {
           this.showSolution();
           this.renderBottom();
         } }, c.solutionAccess),
-        h('button', { class: 'btn', onclick: () => {
+        h('button', { class: `btn ${this.firstGrading() ? 'primary' : ''}`, onclick: () => {
           closeSheet();
           if (this.score.isScoring) {
             for (const x of this.controls) if (!x.locked && x.marked === 'bad') { x.reset(); this.mark(x, null); }
