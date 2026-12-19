@@ -58,6 +58,7 @@ a { color: #2f6db5; }
   box-shadow: 0 1px 0 rgba(0, 0, 0, .04);
 }
 .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
 .btn.graded { background: #fff; color: var(--ok); }
 .btn.graded .ico svg { stroke-width: 3; }
 .btn:disabled { opacity: .35; }

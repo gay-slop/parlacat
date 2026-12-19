@@ -1682,7 +1682,7 @@ export class Player {
       openSheet(h('div', { class: 'result' },
         h('p', { class: 'res-question' }, c.emptyActivityWarn),
         h('div', { class: 'actions res-actions' },
-          h('button', { class: 'btn', onclick: () => {
+          h('button', { class: 'btn danger', onclick: () => {
             closeSheet();
             this.result = { score: 0, stats: this.stats(), final: true, noSubmit: true };
             for (const x of this.controls) { x.locked = true; x.lock(true); }
