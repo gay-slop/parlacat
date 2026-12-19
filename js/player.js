@@ -316,7 +316,7 @@ export class Player {
   }
 
   showGrammar() {
-    openSheet((this.lang && this.english?.grammarHtmlContent) || this.texts.grammarHtmlContent || '');
+    openSheet(this.linked((this.lang && this.english?.grammarHtmlContent) || this.texts.grammarHtmlContent || ''));
   }
 
   // ---------- pages & widgets ----------
@@ -1222,7 +1222,7 @@ export class Player {
   showTranscription(trId) {
     const from = (x) => x?.mediaTranscriptionMap?.[trId] || x?.textDialogMap?.[trId] || x?.chatDialogMap?.[trId];
     const t = (this.lang && from(this.english)) || from(this.texts);
-    openSheet(t?.htmlTranscription || t?.htmlContent || (typeof t === 'string' ? t : '<p>—</p>'));
+    openSheet(this.linked(t?.htmlTranscription || t?.htmlContent || (typeof t === 'string' ? t : '<p>—</p>')));
   }
 
   buttonsBlock(map, group, related, blockId) {
@@ -1264,7 +1264,7 @@ export class Player {
 
   example(conf) {
     const { html, fromTexts } = this.exampleHtml(conf);
-    const frag = htmlFragment(html);
+    const frag = this.linked(html);
     // Read-only answer boxes in the example are just text.
     for (const input of frag.querySelectorAll('input[disabled]')) input.replaceWith(h('span', { class: 'ex-answer' }, input.value));
     // Some examples are a copy of Parla.cat's rendered page: its toolbar buttons are dead, its choices only shown.
@@ -1306,7 +1306,7 @@ export class Player {
         this.showTranscription(conf.transcriptionId);
         break;
       case 'exampleDialog':
-        openSheet(this.exampleHtml(conf).html);
+        openSheet(this.linked(this.exampleHtml(conf).html));
         break;
       case 'record':
         stopAudio();
@@ -1464,22 +1464,32 @@ export class Player {
     if (cfg.style) el.style.cssText = cfg.style;
     el.addEventListener('click', () => {
       if (cfg.hasToShade) el.classList.toggle('shaded');
-      if (cfg.dialogConfig?.htmlContent) openSheet(cfg.dialogConfig.htmlContent);
+      if (cfg.dialogConfig?.htmlContent) openSheet(this.linked(cfg.dialogConfig.htmlContent));
       this.emit(id);
     });
     return el;
   }
 
+  // Sheet content from the exercise files, with its linked words made tappable like on the page.
+  linked(html) {
+    const frag = htmlFragment(html);
+    for (const el of frag.querySelectorAll('custom-link')) el.replaceWith(this.link(el.id, el));
+    return frag;
+  }
+
   link(id, el) {
     const conf = this.texts.linkConfigMap?.[id];
-    const a = h('button', { class: 'word', type: 'button', html: conf?.title || el.innerHTML || id });
+    const a = h('button', { class: 'word', type: 'button', html: el.getAttribute('text') || conf?.title || el.innerHTML || id });
     a.addEventListener('click', () => {
       if (!conf) return;
-      openSheet(h('div', { class: 'word-card' },
+      const card = h('div', { class: 'word-card' },
         img(conf.image),
         h('h3', { html: conf.title || '' }),
         conf.audio && this.audioBtn(conf.audio),
-        conf.description && h('p', { html: conf.description })));
+        conf.description && h('p', { html: conf.description }));
+      // Inside a sheet (a transcript), the card pops up by the word so the sheet stays.
+      if (a.closest('#sheet')) showTapPopup(a, card);
+      else openSheet(card);
     });
     return a;
   }
