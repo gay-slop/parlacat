@@ -31,8 +31,9 @@ const norm = (s) => String(s ?? '')
   .replace(/\s+/g, ' ')
   .trim();
 
-// Typed answers count whatever their capitalisation.
-const same = (a, b) => norm(a).toLocaleLowerCase('ca') === norm(b).toLocaleLowerCase('ca');
+// Typed answers count whatever their capitalisation and accents (grave, acute, diaeresis; not ç or l·l).
+const loose = (s) => norm(s).toLocaleLowerCase('ca').normalize('NFD').replace(/[\u0300\u0301\u0308]/g, '').normalize('NFC');
+const same = (a, b) => loose(a) === loose(b);
 
 const imgSrc = (o) => (typeof o === 'string' ? o : o?.src || (typeof o?.image === 'string' ? o.image : o?.image?.src));
 const img = (o, attrs = {}) => {
@@ -752,6 +753,11 @@ export class Player {
       lock: (v) => { el.readOnly = v; },
       reset: () => { el.value = ''; },
       solve: () => { el.value = none ? '' : sol[0] ?? ''; },
+      // A right answer takes the solution's own capitals and accents.
+      onMark: (state) => {
+        const match = state === 'ok' && !none && sol.find((s) => same(s, el.value));
+        if (match) el.value = match;
+      },
     });
     el.addEventListener('input', () => this.changed(c));
     el.addEventListener('keydown', (e) => {
