@@ -121,7 +121,8 @@ export function showTapPopup(anchor, content) {
   el.className = 'tap-pop html';
   el.setAttribute('popover', 'manual');
   el.append(content);
-  document.body.append(el);
+  // Inside an open sheet, so it stays tappable: everything outside a modal sheet is inert.
+  (anchor.closest('dialog[open]') || document.body).append(el);
   el.showPopover?.();
   tapPop = { el, anchor };
   makeSentencesTappable(el);
@@ -136,6 +137,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('scroll', placeTapPopup, { capture: true, passive: true });
 window.addEventListener('resize', placeTapPopup);
 window.addEventListener('hashchange', hideTapPopup);
+document.getElementById('sheet')?.addEventListener('close', () => { if (tapPop?.el.closest('dialog')) hideTapPopup(); });
 
 let player;
 let playingButton;
