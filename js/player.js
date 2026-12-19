@@ -197,7 +197,9 @@ export class Player {
     const prevPage = this.pageIndex > 0;
     const nextPage = this.pageIndex < n - 1;
     const go = (hash) => { if (hash) location.hash = hash; };
-    const check = this.hasCheck() ? h('button', { class: 'btn primary act', 'aria-label': 'Comprova', onclick: () => this.checkAll() }, icon('check')) : null;
+    // Once the exercise is graded (now, or on Parla.cat before), the check turns white with a green tick.
+    const graded = this.done || !!this.record?.recorded;
+    const check = this.hasCheck() ? h('button', { class: `btn act ${graded ? 'graded' : 'primary'}`, 'aria-label': 'Comprova', onclick: () => this.checkAll() }, icon('check')) : null;
     const grammar = this.texts.grammarHtmlContent ? h('button', { class: 'btn act', 'aria-label': 'Gramàtica', onclick: () => this.showGrammar() }, icon('book')) : null;
     const pager = n > 1 ? h('div', { class: 'pager' },
       h('button', { class: 'btn', 'aria-label': 'Pàgina anterior', disabled: !prevPage, onclick: () => this.showPage(this.pageIndex - 1) }, icon('back')),
@@ -1561,7 +1563,7 @@ export class Player {
     const list = this.groupControls(group, related);
     const othersChecked = this.controls.filter((c) => !list.includes(c))
       .every((c) => c.locked || this.groups.get(c.group)?.verified);
-    if (othersChecked && list.some((c) => !c.empty())) { this.checkAll(true); return; }
+    if (othersChecked && list.some((c) => !c.empty())) { this.checkAll(true, true); return; }
     this.verify(list);
     for (const c of list) {
       if (c.locked || c.marked !== 'bad') continue;
@@ -1655,7 +1657,8 @@ export class Player {
     return s;
   }
 
-  checkAll(confirmed = false) {
+  // quiet: checked by a question's own button; a final result then only shows in the bottom check button.
+  checkAll(confirmed = false, quiet = false) {
     if (this.done && this.result) return this.showResult();
     const missing = this.controls.filter((c) => !c.locked && c.empty()).length;
     const last = this.score.isScoring && this.attempt + 1 >= this.maxAttempts;
@@ -1707,6 +1710,7 @@ export class Player {
       this.finish();
     }
     this.renderBottom();
+    if (quiet && final) return;
     this.showResult(page);
   }
 
