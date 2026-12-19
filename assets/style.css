@@ -767,3 +767,4 @@ table.choice-grid .check { margin: 0; }
 [data-ex="11/31/05"] .formula-option + .formula-option { border-top: 1px solid var(--line); }
 [data-ex="11/31/05"] .formula-plus { text-align: center; font-size: 22px; font-weight: 700; color: var(--muted); line-height: 1.2; }
 [data-ex="11/31/05"] .formula-end { text-align: center; font-weight: 600; padding: 4px 0; }
+.wizard .html img { display: block; width: 100%; height: auto; max-height: none; min-width: 0 !important; max-width: none !important; margin: 0 auto 12px !important; }

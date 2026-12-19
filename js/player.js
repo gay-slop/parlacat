@@ -369,7 +369,7 @@ export class Player {
       case 'time_game': body = timeGame(cfg); break;
       case 'memory_game': body = memoryGame(cfg); break;
       case 'casino_game': body = casinoGame(cfg); break;
-      case 'radiogroup_wizard': body = radioWizard(cfg); break;
+      case 'radiogroup_wizard': body = radioWizard(cfg, (x) => this.linked(x)); break;
       case 'word_search_widget': body = wordSearch(cfg); break;
       case 'dialog_widget': body = dialogGame(cfg, this); break;
       default:

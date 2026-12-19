@@ -203,14 +203,15 @@ export function casinoGame(cfg) {
   return h('div', { class: 'game' }, bank, box);
 }
 
-export function radioWizard(cfg) {
+export function radioWizard(cfg, linked = htmlFragment) {
+  const content = (x) => h('div', { class: 'html' }, linked(x || ''));
   const c = cfg.radioGroupWizardConfig || {};
   const items = c.itemList || [];
   let i = 0;
   const box = h('div', { class: 'wizard' });
   const render = () => {
     if (i >= items.length) {
-      box.replaceChildren(html(c.finalHtmlContent),
+      box.replaceChildren(content(c.finalLeftHtmlContent), content(c.finalHtmlContent),
         h('div', { class: 'actions' }, h('button', { class: 'btn round big', type: 'button', 'aria-label': 'Torna a començar', onclick: () => { i = 0; render(); } }, icon('retry'))));
       return;
     }
@@ -230,7 +231,7 @@ export function radioWizard(cfg) {
       });
       return b;
     });
-    box.replaceChildren(h('p', { class: 'muted' }, `${i + 1} / ${items.length}`), html(it.topHtmlContent), h('div', { class: 'radio' }, ...options));
+    box.replaceChildren(h('p', { class: 'muted' }, `${i + 1} / ${items.length}`), content(it.leftHtmlContent), content(it.topHtmlContent), h('div', { class: 'radio' }, ...options));
   };
   render();
   return h('div', { class: 'game' }, box);
