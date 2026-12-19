@@ -624,6 +624,7 @@ mark.def-word { background: #cdeec9; color: inherit; border-radius: 3px; box-sha
 .l-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5em), 1fr)); gap: 6px; }
 .l-grid .chip-img { width: 4.5em; }
 .l-grid .btn { flex: none; }
+.l-flow { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; }
 /* picture beside text: the picture on its own line */
 .row.row-stack { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 12px; }
 .row.row-stack > * { margin: 0; flex: 1 1 0; }

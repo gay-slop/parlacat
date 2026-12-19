@@ -23,12 +23,15 @@ export function normalizeLayout(root) {
     const all = decls(el);
     // A box drawn at a fixed height around a zone that fills in later is a panel: it keeps room for its text.
     if (all.some((d) => prop(d) === 'height') && el.querySelector('custom-render-zone')) el.classList.add('l-panel');
-    // An authored grid keeps its items in a grid, with as many columns as fit a phone.
-    if (all.some((d) => prop(d) === 'grid-template-columns')) el.classList.add('l-grid');
+    // An authored grid keeps its items in a grid, with as many columns as fit a phone;
+    // a grid of nothing but draggable chips flows instead, as many to a line as fit.
+    const chipsOnly = el.children.length && [...el.children].every((c) => c.tagName === 'CUSTOM-DRAG');
+    if (all.some((d) => prop(d) === 'grid-template-columns')) el.classList.add(chipsOnly ? 'l-flow' : 'l-grid');
     // A fixed width around a picture with placed items is the size those items were drawn for.
     const width = all.find((d) => prop(d) === 'width')?.split(':')[1]?.trim() || '';
     if (/^\d+px$/.test(width) && parseFloat(width) >= 300 && el.querySelector('[style*="background-image"]')) el.dataset.designWidth = parseFloat(width);
-    const kept = all.filter((d) => (isImg && KEEP_ON_IMG.test(prop(d))) || (!LAYOUT_PROPS.test(prop(d)) && !wideGap(d)));
+    const kept = all.filter((d) => (isImg && KEEP_ON_IMG.test(prop(d))) || (!LAYOUT_PROPS.test(prop(d)) && !wideGap(d)))
+      .filter((d) => !(el.classList.contains('l-flow') && prop(d) === 'display'));
     if (kept.length) el.setAttribute('style', kept.join(';'));
     else el.removeAttribute('style');
   }
