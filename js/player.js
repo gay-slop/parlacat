@@ -292,7 +292,9 @@ export class Player {
     if (tint) document.documentElement.style.setProperty('--tint', tint);
     else document.documentElement.style.removeProperty('--tint');
     this.pages.forEach((p, j) => { p.hidden = j !== i; });
-    const content = scroll && [...this.pages[i].children].find((c) => !c.matches('.page-head'));
+    // Scrolled to the exercise itself: past the page's heading and an example box above it.
+    const example = (c) => c.querySelector('.example') && !c.querySelector('.slot, .gap, .chip, .option, .check, .pair, input, select, textarea');
+    const content = scroll && [...this.pages[i].children].find((c) => !c.matches('.page-head') && !example(c));
     const top = document.getElementById('top').getBoundingClientRect().bottom;
     window.scrollTo(0, content ? content.getBoundingClientRect().top + window.scrollY - top - 12 : 0);
     this.renderBottom();
@@ -1748,7 +1750,7 @@ export class Player {
     return s;
   }
 
-  // quiet: checked by a question's own button; a final result then only shows in the bottom check button.
+  // quiet: checked by a question's own button; the result then only shows in the bottom check button.
   checkAll(confirmed = false, quiet = false) {
     if (this.done && this.result) return this.showResult();
     const missing = this.controls.filter((c) => !c.locked && c.empty()).length;
@@ -1801,7 +1803,7 @@ export class Player {
       this.finish();
     }
     this.renderBottom();
-    if (quiet && final) return;
+    if (quiet) return;
     this.showResult(page);
   }
 
