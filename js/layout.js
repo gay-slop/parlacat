@@ -184,11 +184,15 @@ export function classifyLayout(root, path) {
       pics[0].classList.add('row-pic');
     }
   }
-  // A table with a drop group in each of its columns (sorting into categories): equal columns.
+  // A table sorting into two categories, a drop group in each of its two columns: equal columns.
+  // More columns would be too cramped on a phone.
+  const used = (td) => td.children.length || td.textContent.trim();
   for (const table of root.querySelectorAll('table')) {
-    const row = [...table.rows].find((r) => r.querySelector('.slot.group'));
-    const filled = row ? [...row.cells].filter((td) => td.children.length) : [];
-    if (filled.length < 2 || !filled.every((td) => td.querySelector('.slot.group'))) continue;
+    const rows = [...table.rows];
+    const row = rows.find((r) => r.querySelector('.slot.group'));
+    const filled = row ? [...row.cells].filter(used) : [];
+    if (filled.length !== 2 || !filled.every((td) => td.querySelector('.slot.group'))) continue;
+    if (rows.some((r) => [...r.cells].filter(used).length > 2)) continue;
     table.classList.add('l-even');
     for (const td of table.querySelectorAll('td, th')) { td.style.removeProperty('padding-left'); td.style.removeProperty('padding-right'); }
   }
