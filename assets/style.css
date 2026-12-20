@@ -277,8 +277,9 @@ textarea.free { width: 100%; font: inherit; border: 1px solid var(--line); borde
 /* ===== drag and drop ===== */
 .chip-home { display: inline-flex; vertical-align: middle; margin: 3px; }
 .chip-home:empty, .chip.invisible, .chip-home:has(> .chip.invisible) { display: none; }
-/* where a placed chip was: a faint placeholder of its size keeps its room */
-.chip-home.vacant:empty { display: inline-flex; flex: none; border-radius: 12px; background: rgba(140, 125, 95, .12); }
+/* where a placed chip was: a greyed copy of it keeps its room */
+.chip-home.vacant { flex: none; }
+.chip.ghost { opacity: .35; filter: grayscale(1); box-shadow: none; pointer-events: none; }
 .drag-wrapper, .drop-wrapper { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; }
 /* a drop area holding paragraphs flows like normal text, as on Parla.cat (picture tiles stay in a wrapping row) */
 .drop-wrapper:has(> p) { display: block; }

@@ -975,6 +975,7 @@ export class Player {
 
   goHome(chip) {
     if (!chip) return;
+    chip.home.querySelector(':scope > .ghost')?.remove();
     chip.home.append(chip);
     chip.home.classList.remove('vacant');
     chip.home.style.removeProperty('width');
@@ -982,12 +983,20 @@ export class Player {
     chip.classList.remove('ok', 'bad');
   }
 
-  // A chip leaving its place leaves its outline behind at the same size, so nothing around it moves.
+  // A chip leaving its place leaves a greyed copy behind at the same size, so nothing around it moves.
   leaveHome(chip) {
     if (chip.parentElement !== chip.home) return;
-    chip.home.style.width = `${chip.offsetWidth}px`;
-    chip.home.style.height = `${chip.offsetHeight}px`;
+    const box = chip.getBoundingClientRect();
+    chip.home.style.width = `${Math.ceil(box.width)}px`;
+    chip.home.style.height = `${Math.ceil(box.height)}px`;
     chip.home.classList.add('vacant');
+    const ghost = chip.cloneNode(true);
+    ghost.classList.remove('picked', 'ok', 'bad');
+    ghost.classList.add('ghost');
+    ghost.removeAttribute('data-drag');
+    ghost.inert = true;
+    ghost.setAttribute('aria-hidden', 'true');
+    chip.home.append(ghost);
   }
 
   place(chip, slot) {
@@ -1040,7 +1049,7 @@ export class Player {
       if (this.selected) return this.place(this.selected, slot);
       if (slot.control.locked) return;
       this.target(this.targetSlot === slot ? null : slot);
-      if (this.targetSlot) nudge(this.root.querySelectorAll('.chip-home > .chip'));
+      if (this.targetSlot) nudge(this.root.querySelectorAll('.chip-home > .chip:not(.ghost)'));
     });
     const chips = () => [...items.children];
     const c = this.addControl({
