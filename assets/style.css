@@ -235,6 +235,7 @@ html:has(dialog#sheet[open]) { overflow: hidden; }
 .widget { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; max-width: 100% !important; width: auto !important; min-width: 0 !important; margin: 0 !important; overflow-x: auto; }
 .widget .widget { border: 0; padding: 0; background: none; border-radius: 0; }
 .widget.is-empty { display: none; }
+.widget.bare { background: none; border-color: transparent; padding: 0; }
 .widget > .wrap, .widget > .html, .widget > .media { flex: 1 1 100%; min-width: 0; width: 100%; }
 .w-media_widget { text-align: center; }
 .wrap { display: flex; flex-direction: column; gap: 14px; }

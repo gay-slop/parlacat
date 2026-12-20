@@ -411,6 +411,10 @@ export class Player {
     for (let w = el?.closest?.('.widget') || el; w; w = w.parentElement?.closest('.widget')) {
       const empty = !w.textContent.replace(/\u00a0/g, ' ').trim() && !w.querySelector('img, video, audio, input, select, textarea, button, svg');
       w.classList.toggle('is-empty', empty);
+      // Pictures with nothing else beside them need no card around them.
+      const bare = !empty && !w.textContent.replace(/\u00a0/g, ' ').trim() && !!w.querySelector('img')
+        && !w.querySelector('video, audio, input, select, textarea, button, a, .zone, .chip, [role="button"]');
+      w.classList.toggle('bare', bare);
     }
   }
 
