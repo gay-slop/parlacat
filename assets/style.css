@@ -685,6 +685,8 @@ mark.def-word { background: #cdeec9; color: inherit; border-radius: 3px; box-sha
 .html td[style*="width"] { width: auto !important; }
 .html th:empty { width: 0; padding: 0; }
 .html td:empty { width: 4px; min-width: 0; padding: 0; }
+.html table.l-even { table-layout: fixed; width: 100%; }
+.html table.l-even :is(th, td):empty { width: 8px; }
 .drop-wrapper table th { font-size: 16px; }
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; margin: 4px 0; }
 .table-scroll > table { width: auto; min-width: 100%; max-width: none; table-layout: auto; }

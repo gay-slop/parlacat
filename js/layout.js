@@ -184,6 +184,14 @@ export function classifyLayout(root, path) {
       pics[0].classList.add('row-pic');
     }
   }
+  // A table with a drop group in each of its columns (sorting into categories): equal columns.
+  for (const table of root.querySelectorAll('table')) {
+    const row = [...table.rows].find((r) => r.querySelector('.slot.group'));
+    const filled = row ? [...row.cells].filter((td) => td.children.length) : [];
+    if (filled.length < 2 || !filled.every((td) => td.querySelector('.slot.group'))) continue;
+    table.classList.add('l-even');
+    for (const td of table.querySelectorAll('td, th')) { td.style.removeProperty('padding-left'); td.style.removeProperty('padding-right'); }
+  }
   // A table cell holding only play buttons shrinks to them.
   for (const td of root.querySelectorAll('td')) {
     if (td.querySelector(':scope > .btns') && [...td.children].every((c) => c.matches('.btns'))) td.classList.add('cell-btn');
