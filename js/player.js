@@ -1107,16 +1107,38 @@ export class Player {
   }
 
   relatedZone(cfg, id) {
-    const pics = h('div', { class: 'related-pics' });
-    const box = h('div', { class: 'related' }, img(cfg.bgImage, { class: 'related-bg' }), pics);
-    this.related.set(id, pics);
+    // The picture of the last answer placed is drawn over the background, as in Parla.cat.
+    const stage = h('div', { class: 'related-stage' });
+    const bg = imgSrc(cfg.bgImage);
+    if (bg) {
+      stage.style.backgroundImage = `url("${asset(bg)}")`;
+      stage.classList.add('has-bg');
+    }
+    const text = h('div', { class: 'related-text', style: cfg.htmlBlockConfig?.style || '' });
+    const box = h('div', { class: 'related' }, stage, text);
+    this.related.set(id, { stage, text });
     return box;
   }
 
   updateRelated(c) {
-    const pics = c.relatedZoneId && this.related.get(c.relatedZoneId);
-    if (!pics) return;
-    pics.replaceChildren(...c.chips().map((chip) => img(chip.related?.image)).filter(Boolean));
+    const zone = c.relatedZoneId && this.related.get(c.relatedZoneId);
+    if (!zone) return;
+    const last = c.chips().filter((chip) => !chip.classList.contains('bad')).at(-1)?.related;
+    const pic = img(last?.image, { class: 'related-pic', loading: 'eager' });
+    zone.stage.replaceChildren(...(pic ? [pic] : []));
+    zone.stage.classList.toggle('filled', !!pic);
+    // Text that would push the layout around (no picture, not laid over one) shows in a popup instead.
+    const inline = zone.stage.classList.contains('has-bg') || this.overlaid(zone.text);
+    zone.text.innerHTML = inline ? last?.htmlContent || '' : '';
+    if (!inline && last && last !== zone.last && last.htmlContent) showTapPopup(c.el, htmlFragment(last.htmlContent));
+    zone.last = last;
+  }
+
+  overlaid(el) {
+    for (let e = el.parentElement; e && !e.classList.contains('widget'); e = e.parentElement) {
+      if (getComputedStyle(e).position === 'absolute') return true;
+    }
+    return false;
   }
 
   // ---------- matching (arrows) ----------
