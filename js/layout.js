@@ -88,6 +88,12 @@ export function classifyLayout(root, path) {
   // it flows as text instead, centred if the box centred its content.
   for (const el of root.querySelectorAll('[style*="display:flex"], [style*="display: flex"]')) {
     if (![...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim())) continue;
+    // A column is lines on purpose (the lines of a dialogue): it stays a column.
+    if (/flex-direction:\s*column/.test(el.getAttribute('style'))) {
+      // A line break in it would be an empty line of its own.
+      for (const br of el.querySelectorAll(':scope > br')) br.remove();
+      continue;
+    }
     const centred = /justify-content:\s*center/.test(el.getAttribute('style'));
     el.style.display = 'block';
     el.style.removeProperty('justify-content');
