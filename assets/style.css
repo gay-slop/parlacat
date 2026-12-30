@@ -673,7 +673,7 @@ mark.def-word { background: #cdeec9; color: inherit; border-radius: 3px; box-sha
 .html .l-labelled-pic { font-size: 13px; line-height: 1.25; max-width: none !important; }
 /* picture drop slots in a wrapping row: two per row, the picture at a fixed height */
 .html :is(.flex-wrap, .drop-wrapper) > .slot:has(> .slot-image):not(.group) { width: calc(50% - 10px); min-width: 0; }
-.html .slot > .slot-image { width: 100%; height: 5.5em; max-height: none; object-fit: contain; }
+.html .slot > .slot-image { width: 100%; height: auto; aspect-ratio: 1; max-height: 8em; object-fit: contain; }
 /* picture checkboxes: two per row */
 .html .check:has(> img) { flex: 0 1 calc(50% - 6px); justify-content: center; }
 .html .check > img { max-height: 5em; width: auto; max-width: calc(100% - 32px); }
