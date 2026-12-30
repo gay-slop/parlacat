@@ -421,6 +421,8 @@ textarea.free { width: 100%; font: inherit; border: 1px solid var(--line); borde
 .pairs-strip { position: relative; width: 6em; }
 .pairs-strip img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-height: none !important; object-fit: fill; border-radius: 6px; }
 .pair { position: relative; flex: 1; min-width: 0; min-height: 50px; padding: 7px 11px; border: 2px solid var(--line); border-radius: 14px; background: #fff; text-align: left; cursor: pointer; }
+/* a blank drawn inside a box is part of the box: taps on it go to the box */
+.pair :is(input, select, textarea, label) { pointer-events: none; }
 .pair.pair-dot { flex: none; align-self: center; width: 44px; height: 44px; min-height: 0; border-radius: 50%; padding: 0; }
 .pair.pair-dot::before { content: ''; display: block; width: 12px; height: 12px; margin: auto; border-radius: 50%; background: #a59b85; }
 .pair.pair-dot.paired::before { background: var(--pair); }
